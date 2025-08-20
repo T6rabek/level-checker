@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Level Test</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+
+        .container-shadow {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Drag and Drop Specific Styles */
+        .draggable {
+            cursor: grab;
+            user-select: none;
+            transition: transform 0.2s;
+        }
+        .draggable.dragging {
+            cursor: grabbing;
+            opacity: 0.5;
+            transform: scale(1.05);
+        }
+        .drop-target {
+            background-color: #e5e7eb;
+            border-radius: 0.5rem;
+            min-height: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem;
+            transition: background-color 0.2s;
+        }
+        .drop-target.drag-over {
+            background-color: #d1d5db;
+        }
+
+        /* Hide elements by default */
+        #quiz-container, #results-container, #message-box {
+            display: none;
+        }
+
+        .image-target img {
+            max-height: 100px; /* Adjust as needed */
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <!-- Main Container -->
+    <div class="bg-white p-8 rounded-2xl container-shadow max-w-2xl w-full">
+
+        <!-- Message Box for Alerts -->
+        <div id="message-box" class="fixed top-8 left-1/2 -translate-x-1/2 px-6 py-3 rounded-lg text-white font-semibold transition-all duration-300 transform -translate-y-full opacity-0" role="alert">
+            <span id="message-text"></span>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="text-center fade-in">
+            <h1 class="text-4xl font-bold mb-4 text-gray-800">English Level Test</h1>
+            <p class="text-lg text-gray-600 mb-8">This test will help you determine your English level from A1 to B1.</p>
+            <button id="start-button" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-full hover:bg-blue-700 transition-colors duration-300">
+                Start Test
+            </button>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quiz-container" class="fade-in">
+            <!-- Progress Bar -->
+            <div class="w-full bg-gray-200 rounded-full h-2.5 mb-6">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300 ease-in-out" style="width: 0%"></div>
+            </div>
+
+            <!-- Question and Navigation -->
+            <div class="text-center mb-6">
+                <p id="question-counter" class="text-sm text-gray-500"></p>
+            </div>
+            <div id="question-container">
+                <!-- Questions will be rendered here by JavaScript -->
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="flex justify-between mt-8">
+                <button id="previous-button" class="bg-gray-300 text-gray-800 font-bold py-2 px-6 rounded-full hover:bg-gray-400 transition-colors duration-300 opacity-50 cursor-not-allowed" disabled>
+                    Previous
+                </button>
+                <button id="next-button" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-full hover:bg-blue-700 transition-colors duration-300">
+                    Next
+                </button>
+                <button id="submit-button" class="bg-green-600 text-white font-bold py-2 px-6 rounded-full hover:bg-green-700 transition-colors duration-300 hidden">
+                    Submit
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Container -->
+        <div id="results-container" class="text-center fade-in">
+            <h2 class="text-3xl font-bold mb-4 text-gray-800">Test Complete!</h2>
+            <p class="text-xl text-gray-700 mb-2">Your Score: <span id="final-score" class="font-bold"></span></p>
+            <p class="text-2xl font-bold text-gray-800 mb-4">Your Level: <span id="final-level" class="text-blue-600"></span></p>
+            <div class="bg-gray-100 p-4 rounded-lg text-gray-600">
+                <p id="level-feedback"></p>
+            </div>
+            <button onclick="window.location.reload()" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-full mt-8 hover:bg-blue-700 transition-colors duration-300">
+                Retake Test
+            </button>
+        </div>
+
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // Data for all 50 questions
+        const allQuestions = [
+            // --- A1 Level (15 questions) ---
+            // MCQ (5 questions)
+            { id: 1, level: 'A1', type: 'mcq', difficulty: 'easy', text: 'Hello, my name is Maria. What is your name?', options: ['I am fine.', 'Nice to meet you.', 'My name is Peter.'], correctAnswer: 'My name is Peter.', points: 1 },
+            { id: 2, level: 'A1', type: 'mcq', difficulty: 'easy', text: 'Where is your book?', options: ['It is on the table.', 'I am a student.', 'He is a teacher.'], correctAnswer: 'It is on the table.', points: 1 },
+            { id: 3, level: 'A1', type: 'mcq', difficulty: 'easy', text: 'What is this?', options: ['It is a car.', 'He is happy.', 'I am from France.'], correctAnswer: 'It is a car.', points: 1 },
+            { id: 4, level: 'A1', type: 'mcq', difficulty: 'easy', text: 'I am hungry. Can I have some water?', options: ['Yes, you can.', 'No, you cannot.', 'Yes, you can. Here is some food.'], correctAnswer: 'Yes, you can. Here is some food.', points: 1 },
+            { id: 5, level: 'A1', type: 'mcq', difficulty: 'easy', text: 'What do you do?', options: ['I am good.', 'I am a doctor.', 'I go to the park.'], correctAnswer: 'I am a doctor.', points: 1 },
+            
+            // MCMQ (3 questions)
+            { id: 6, level: 'A1', type: 'mcmq', difficulty: 'easy', text: 'Which of these are fruits?', options: ['Apple', 'Banana', 'Car', 'Table'], correctAnswers: ['Apple', 'Banana'], points: 1 },
+            { id: 7, level: 'A1', type: 'mcmq', difficulty: 'easy', text: 'Which of these are parts of a house?', options: ['Kitchen', 'Bedroom', 'Bus', 'Garden'], correctAnswers: ['Kitchen', 'Bedroom', 'Garden'], points: 1 },
+            { id: 8, level: 'A1', type: 'mcmq', difficulty: 'easy', text: 'Which of these are colors?', options: ['Blue', 'Fast', 'Yellow', 'Slow'], correctAnswers: ['Blue', 'Yellow'], points: 1 },
+
+            // Replaced Image MCQ with a Fill-in-the-Blank question
+            { id: 9, level: 'A1', type: 'fill', difficulty: 'easy', text: 'It is a cold day. I need to wear my _____ to stay warm.', correctAnswer: 'jacket', points: 1 },
+            { id: 10, level: 'A1', type: 'dnd', difficulty: 'easy', text: 'Match the words to their opposites.', choices: ['Big', 'Happy'], targets: ['Small', 'Sad'], correctAnswers: ['Small', 'Sad'], points: 1 },
+            
+            // Fill in the blank (3 questions)
+            { id: 11, level: 'A1', type: 'fill', difficulty: 'easy', text: 'This is my sister. _____ name is Sarah.', correctAnswer: 'Her', points: 1 },
+            { id: 12, level: 'A1', type: 'fill', difficulty: 'easy', text: 'He _____ a student. (verb "to be")', correctAnswer: 'is', points: 1 },
+            { id: 13, level: 'A1', type: 'fill', difficulty: 'easy', text: 'I _____ to the park every day. (verb "go")', correctAnswer: 'go', points: 1 },
+
+            // Ordering (2 questions)
+            { id: 14, level: 'A1', type: 'order', difficulty: 'easy', text: 'Put the words in the correct order to form a sentence.', scramble: ['am', 'I', 'student', 'a'], correctAnswer: 'I am a student.', points: 1 },
+            { id: 15, level: 'A1', type: 'order', difficulty: 'easy', text: 'Put the words in the correct order to form a sentence.', scramble: ['house', 'is', 'blue', 'My'], correctAnswer: 'My house is blue.', points: 1 },
+
+            // --- A2 Level (15 questions) ---
+            // MCQ (5 questions)
+            { id: 16, level: 'A2', type: 'mcq', difficulty: 'medium', text: 'I _____ to the cinema yesterday.', options: ['go', 'went', 'gone'], correctAnswer: 'went', points: 2 },
+            { id: 17, level: 'A2', type: 'mcq', difficulty: 'medium', text: 'She is taller _____ her brother.', options: ['than', 'then', 'that'], correctAnswer: 'than', points: 2 },
+            { id: 18, level: 'A2', type: 'mcq', difficulty: 'medium', text: 'We _____ playing football now.', options: ['is', 'are', 'am'], correctAnswer: 'are', points: 2 },
+            { id: 19, level: 'A2', type: 'mcq', difficulty: 'medium', text: 'What is the past tense of "eat"?', options: ['eated', 'ate', 'eaten'], correctAnswer: 'ate', points: 2 },
+            { id: 20, level: 'A2', type: 'mcq', difficulty: 'medium', text: 'I don\'t have _____ money.', options: ['some', 'any', 'a'], correctAnswer: 'any', points: 2 },
+
+            // MCMQ (3 questions)
+            { id: 21, level: 'A2', type: 'mcmq', difficulty: 'medium', text: 'Which of these are prepositions?', options: ['in', 'run', 'on', 'beautiful'], correctAnswers: ['in', 'on'], points: 2 },
+            { id: 22, level: 'A2', type: 'mcmq', difficulty: 'medium', text: 'Which of these are adverbs?', options: ['quickly', 'slowly', 'car', 'happily'], correctAnswers: ['quickly', 'slowly', 'happily'], points: 2 },
+            { id: 23, level: 'A2', type: 'mcmq', difficulty: 'medium', text: 'Which of these are things you can find in a kitchen?', options: ['fork', 'spoon', 'book', 'plate'], correctAnswers: ['fork', 'spoon', 'plate'], points: 2 },
+
+            // Drag and Drop (2 questions)
+            { id: 24, level: 'A2', type: 'dnd', difficulty: 'medium', text: 'Match the verbs to their past tense forms.', choices: ['speak', 'drink'], targets: ['spoke', 'drank'], correctAnswers: ['spoke', 'drank'], points: 2 },
+            { id: 25, level: 'A2', type: 'dnd', difficulty: 'medium', text: 'Match the words to their synonyms.', choices: ['begin', 'finish'], targets: ['start', 'end'], correctAnswers: ['start', 'end'], points: 2 },
+
+            // Fill in the blank (3 questions)
+            { id: 26, level: 'A2', type: 'fill', difficulty: 'medium', text: 'We went to the beach _____ the summer.', correctAnswer: 'in', points: 2 },
+            { id: 27, level: 'A2', type: 'fill', difficulty: 'medium', text: 'He _____ his homework right now. (do)', correctAnswer: 'is doing', points: 2 },
+            { id: 28, level: 'A2', type: 'fill', difficulty: 'medium', text: 'I like dogs _____ I don\'t like cats.', correctAnswer: 'but', points: 2 },
+
+            // Ordering (2 questions)
+            { id: 29, level: 'A2', type: 'order', difficulty: 'medium', text: 'Put the words in the correct order to form a question.', scramble: ['you', 'where', 'are', 'going'], correctAnswer: 'Where are you going?', points: 2 },
+            { id: 30, level: 'A2', type: 'order', difficulty: 'medium', text: 'Put the words in the correct order to form a sentence.', scramble: ['a', 'I', 'new', 'bike', 'bought'], correctAnswer: 'I bought a new bike.', points: 2 },
+
+            // --- B1 Level (20 questions) ---
+            // MCQ (5 questions)
+            { id: 31, level: 'B1', type: 'mcq', difficulty: 'hard', text: 'If I had more time, I _____ learn to play the guitar.', options: ['will', 'would', 'have'], correctAnswer: 'would', points: 3 },
+            { id: 32, level: 'B1', type: 'mcq', difficulty: 'hard', text: 'He has lived in this city _____ 2010.', options: ['for', 'since', 'in'], correctAnswer: 'since', points: 3 },
+            { id: 33, level: 'B1', type: 'mcq', difficulty: 'hard', text: 'She is looking forward to _____ to the concert.', options: ['go', 'going', 'went'], correctAnswer: 'going', points: 3 },
+            { id: 34, level: 'B1', type: 'mcq', difficulty: 'hard', text: 'By the time we arrived, the movie _____ started.', options: ['had already', 'already', 'has already'], correctAnswer: 'had already', points: 3 },
+            { id: 35, level: 'B1', type: 'mcq', difficulty: 'hard', text: 'Despite _____ hard, she couldn\'t pass the exam.', options: ['to study', 'studying', 'studied'], correctAnswer: 'studying', points: 3 },
+
+            // MCMQ (5 questions)
+            { id: 36, level: 'B1', type: 'mcmq', difficulty: 'hard', text: 'Which of these are phrasal verbs?', options: ['give up', 'take off', 'beautiful', 'come back'], correctAnswers: ['give up', 'take off', 'come back'], points: 3 },
+            { id: 37, level: 'B1', type: 'mcmq', difficulty: 'hard', text: 'Which of these words are countable nouns?', options: ['money', 'chair', 'information', 'book'], correctAnswers: ['chair', 'book'], points: 3 },
+            { id: 38, level: 'B1', type: 'mcmq', difficulty: 'hard', text: 'Which of these are reported speech sentences?', options: ['She said that she was tired.', 'He asked me if I could help him.', 'Are you coming to the party?', 'I am happy.'], correctAnswers: ['She said that she was tired.', 'He asked me if I could help him.'], points: 3 },
+            { id: 39, level: 'B1', type: 'mcmq', difficulty: 'hard', text: 'Which of these are idioms?', options: ['It\'s a piece of cake.', 'The dog is barking loudly.', 'Break a leg.', 'It\'s raining cats and dogs.'], correctAnswers: ['It\'s a piece of cake.', 'Break a leg.', 'It\'s raining cats and dogs.'], points: 3 },
+            { id: 40, level: 'B1', type: 'mcmq', difficulty: 'hard', text: 'Which of these are modal verbs?', options: ['can', 'should', 'walk', 'must'], correctAnswers: ['can', 'should', 'must'], points: 3 },
+
+            // Drag and Drop (5 questions)
+            { id: 41, level: 'B1', type: 'dnd', difficulty: 'hard', text: 'Match the words to their definitions.', choices: ['Ubiquitous', 'Ephemeral'], targets: ['present everywhere', 'lasting for a very short time'], correctAnswers: ['present everywhere', 'lasting for a very short time'], points: 3 },
+            { id: 42, level: 'B1', type: 'dnd', difficulty: 'hard', text: 'Match the sentences to their correct clauses.', choices: ['I will go to the party', 'If it doesn\'t rain'], targets: ['if it doesn\'t rain', 'I will go to the party'], correctAnswers: ['if it doesn\'t rain', 'I will go to the party'], points: 3 },
+            { id: 43, level: 'B1', type: 'dnd', difficulty: 'hard', text: 'Match the vocabulary.', choices: ['Ambiguous', 'Resilient'], targets: ['open to more than one interpretation', 'able to withstand or recover quickly from difficult conditions'], correctAnswers: ['open to more than one interpretation', 'able to withstand or recover quickly from difficult conditions'], points: 3 },
+            { id: 44, level: 'B1', type: 'dnd', difficulty: 'hard', text: 'Match the phrasal verbs to their meanings.', choices: ['look up', 'call off'], targets: ['search for information', 'cancel'], correctAnswers: ['search for information', 'cancel'], points: 3 },
+            { id: 45, level: 'B1', type: 'dnd', difficulty: 'hard', text: 'Match the parts of a sentence.', choices: ['The quick brown fox', 'jumps over the lazy dog.'], targets: ['jumps over the lazy dog.', 'The quick brown fox'], correctAnswers: ['jumps over the lazy dog.', 'The quick brown fox'], points: 3 },
+
+            // Fill in the blank (46–47)
+{ id: 46, level: 'B1', type: 'fill', difficulty: 'hard', text: 'I am sure she _____ the answer. (know)', correctAnswer: 'knows', points: 3 },
+{ id: 47, level: 'B1', type: 'fill', difficulty: 'hard', text: 'He said he _____ to the party. (come)', correctAnswer: 'would come', points: 3 },
+
+// Ordering (48–50)
+{ id: 48, level: 'B1', type: 'order', difficulty: 'hard', text: 'Put the words in the correct order to form a sentence.', scramble: ['will', 'we', 'the', 'movie', 'watch', 'tonight'], correctAnswer: 'We will watch the movie tonight.', points: 3 },
+{ id: 49, level: 'B1', type: 'order', difficulty: 'hard', text: 'Put the words in the correct order to form a sentence with a relative clause.', scramble: ['is', 'the', 'man', 'who', 'sits', 'next', 'to', 'me'], correctAnswer: 'The man who sits next to me is friendly.', points: 3 },
+{ id: 50, level: 'B1', type: 'order', difficulty: 'hard', text: 'Put the words in the correct order to form a sentence in passive voice.', scramble: ['by', 'the', 'was', 'letter', 'sent', 'postman'], correctAnswer: 'The letter was sent by the postman.', points: 3 },
+]
+
+        // Global variables for state management
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userAnswers = {};
+        let currentDraggable = null;
+        let orderAnswer = [];
+
+        // DOM elements
+        const startScreen = document.getElementById('start-screen');
+        const startButton = document.getElementById('start-button');
+        const quizContainer = document.getElementById('quiz-container');
+        const questionContainer = document.getElementById('question-container');
+        const progressBar = document.getElementById('progress-bar');
+        const questionCounter = document.getElementById('question-counter');
+        const nextButton = document.getElementById('next-button');
+        const previousButton = document.getElementById('previous-button');
+        const submitButton = document.getElementById('submit-button');
+        const resultsContainer = document.getElementById('results-container');
+        const finalScoreElement = document.getElementById('final-score');
+        const finalLevelElement = document.getElementById('final-level');
+        const levelFeedbackElement = document.getElementById('level-feedback');
+        const messageBox = document.getElementById('message-box');
+        const messageText = document.getElementById('message-text');
+
+        // Functions to handle UI and logic
+        
+        /**
+         * Displays a temporary message box with a specific text and color.
+         * @param {string} text - The message to display.
+         * @param {string} color - The background color class (e.g., 'bg-red-500', 'bg-green-500').
+         */
+        function showMessage(text, color) {
+            messageText.textContent = text;
+            messageBox.className = `fixed top-8 left-1/2 -translate-x-1/2 px-6 py-3 rounded-lg text-white font-semibold transition-all duration-300 transform translate-y-0 opacity-100 z-50 ${color}`;
+            setTimeout(() => {
+                messageBox.className = `fixed top-8 left-1/2 -translate-x-1/2 px-6 py-3 rounded-lg text-white font-semibold transition-all duration-300 transform -translate-y-full opacity-0 z-50 ${color}`;
+            }, 2000);
+        }
+
+        /**
+         * Shuffles an array in place.
+         * @param {Array} array - The array to shuffle.
+         * @returns {Array} The shuffled array.
+         */
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        /**
+         * Renders the current question based on its type.
+         */
+        function showQuestion() {
+            const question = allQuestions[currentQuestionIndex];
+            const qType = question.type;
+            let questionHTML = `
+                <div class="bg-gray-100 p-6 rounded-xl fade-in min-h-[200px] flex flex-col justify-center">
+                    <p class="text-xl font-semibold mb-4 text-gray-800">${question.text}</p>
+            `;
+
+            if (qType === 'mcq') {
+                questionHTML += `
+                    <div class="space-y-3">
+                        ${question.options.map(option => `
+                            <label class="block cursor-pointer">
+                                <input type="radio" name="mcq-option" value="${option}" class="peer hidden" ${userAnswers[question.id] === option ? 'checked' : ''}>
+                                <div class="w-full bg-white p-4 rounded-xl border border-gray-300 hover:bg-gray-50 transition-colors duration-200 peer-checked:bg-blue-100 peer-checked:border-blue-500 peer-checked:text-blue-800">
+                                    ${option}
+                                </div>
+                            </label>
+                        `).join('')}
+                    </div>
+                `;
+            } else if (qType === 'mcmq') {
+                questionHTML += `
+                    <p class="text-sm text-gray-500 mb-2">Select all that apply.</p>
+                    <div class="space-y-3">
+                        ${question.options.map(option => `
+                            <label class="block cursor-pointer">
+                                <input type="checkbox" name="mcmq-option" value="${option}" class="peer hidden" ${userAnswers[question.id]?.includes(option) ? 'checked' : ''}>
+                                <div class="w-full bg-white p-4 rounded-xl border border-gray-300 hover:bg-gray-50 transition-colors duration-200 peer-checked:bg-blue-100 peer-checked:border-blue-500 peer-checked:text-blue-800">
+                                    ${option}
+                                </div>
+                            </label>
+                        `).join('')}
+                    </div>
+                `;
+            } else if (qType === 'dnd') {
+                const choices = shuffleArray([...question.choices]);
+                const targets = question.targets;
+                questionHTML += `
+                    <div class="flex flex-col md:flex-row justify-center items-center md:space-x-4 space-y-4 md:space-y-0">
+                        <!-- Draggable items container -->
+                        <div id="choices-container" class="flex flex-wrap justify-center items-center gap-4 bg-white p-4 rounded-lg w-full md:w-1/2 min-h-[100px] border border-gray-300">
+                            ${choices.map(choice => `<div class="draggable bg-blue-500 text-white px-6 py-3 rounded-full shadow-md" draggable="true" data-value="${choice}">${choice}</div>`).join('')}
+                        </div>
+                        <!-- Drop targets container -->
+                        <div id="targets-container" class="flex flex-col gap-4 w-full md:w-1/2">
+                            ${targets.map((target, index) => `<div class="drop-target border border-dashed border-gray-400" data-index="${index}">${target}</div>`).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (qType === 'fill') {
+                const savedAnswer = userAnswers[question.id] || '';
+                questionHTML += `
+                    <div class="flex justify-center">
+                        <input type="text" id="fill-in-blank" value="${savedAnswer}" class="w-full md:w-1/2 p-3 text-center rounded-lg border-2 border-gray-300 focus:outline-none focus:border-blue-500 transition-colors duration-200" placeholder="Type your answer here...">
+                    </div>
+                `;
+            } else if (qType === 'order') {
+                const scrambledWords = shuffleArray([...question.scramble]);
+                const savedOrder = userAnswers[question.id] || [];
+                const wordsToRender = savedOrder.length > 0 ? savedOrder : scrambledWords;
+                questionHTML += `
+                    <p class="text-sm text-gray-500 mb-2">Drag and drop the words to reorder them.</p>
+                    <div class="flex flex-wrap justify-center items-center gap-2 mb-4">
+                        <div id="reorder-container" class="flex flex-wrap gap-2 w-full p-4 border border-gray-300 rounded-lg min-h-[100px] bg-white">
+                             ${wordsToRender.map(word => `<div class="reorder-item bg-blue-500 text-white px-4 py-2 rounded-full cursor-grab" draggable="true" data-value="${word}">${word}</div>`).join('')}
+                        </div>
+                        <div id="drop-zone" class="w-full text-center text-gray-500 text-sm mt-2">
+                             Drag words here to reorder them.
+                        </div>
+                    </div>
+                `;
+            }
+
+            questionHTML += `</div>`;
+            questionContainer.innerHTML = questionHTML;
+            updateUI();
+        }
+
+        /**
+         * Updates the UI elements like progress bar and navigation buttons.
+         */
+        function updateUI() {
+            // Update progress bar
+            const progress = ((currentQuestionIndex) / allQuestions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            
+            // Update question counter
+            questionCounter.textContent = `Question ${currentQuestionIndex + 1} of ${allQuestions.length}`;
+
+            // Update button states
+            previousButton.disabled = currentQuestionIndex === 0;
+            previousButton.classList.toggle('opacity-50', previousButton.disabled);
+            previousButton.classList.toggle('cursor-not-allowed', previousButton.disabled);
+
+            nextButton.style.display = currentQuestionIndex === allQuestions.length - 1 ? 'none' : 'inline-block';
+            submitButton.style.display = currentQuestionIndex === allQuestions.length - 1 ? 'inline-block' : 'none';
+
+            // Re-apply drag and drop listeners if question type is DND or Order
+            const currentQuestion = allQuestions[currentQuestionIndex];
+            if (currentQuestion.type === 'dnd') {
+                setupDndListeners(currentQuestion.targets.length);
+            } else if (currentQuestion.type === 'order') {
+                setupOrderListeners();
+            }
+        }
+        
+        /**
+         * Handles logic for the "Next" button.
+         */
+        function handleNext() {
+            saveAnswer();
+            if (currentQuestionIndex < allQuestions.length - 1) {
+                currentQuestionIndex++;
+                showQuestion();
+            }
+        }
+
+        /**
+         * Handles logic for the "Previous" button.
+         */
+        function handlePrevious() {
+            if (currentQuestionIndex > 0) {
+                saveAnswer();
+                currentQuestionIndex--;
+                showQuestion();
+            }
+        }
+
+        /**
+         * Saves the user's answer for the current question.
+         */
+        function saveAnswer() {
+            const question = allQuestions[currentQuestionIndex];
+            const qType = question.type;
+            let answer = null;
+            
+            if (qType === 'mcq') {
+                const selected = document.querySelector('input[name="mcq-option"]:checked');
+                if (selected) answer = selected.value;
+            } else if (qType === 'mcmq') {
+                const selected = Array.from(document.querySelectorAll('input[name="mcmq-option"]:checked')).map(cb => cb.value);
+                answer = selected;
+            } else if (qType === 'dnd') {
+                // The correct DND check should be based on the data-value of the dropped item, not the text content of the drop target.
+                const dropTargets = document.querySelectorAll('#targets-container .drop-target');
+                const droppedValues = Array.from(dropTargets).map(target => {
+                    const droppedItem = target.querySelector('.draggable');
+                    return droppedItem ? droppedItem.dataset.value : null;
+                });
+                answer = droppedValues;
+            } else if (qType === 'fill') {
+                const input = document.getElementById('fill-in-blank');
+                if (input) answer = input.value.trim().toLowerCase();
+            } else if (qType === 'order') {
+                const reorderedItems = document.querySelectorAll('#reorder-container .reorder-item');
+                const reorderedText = Array.from(reorderedItems).map(item => item.textContent.trim()).join(' ');
+                answer = reorderedText;
+            }
+
+            userAnswers[question.id] = answer;
+        }
+
+        /**
+         * Calculates the final score and determines the user's level.
+         */
+        function calculateAndDisplayResults() {
+            saveAnswer(); // Save the final answer
+            score = 0;
+            let answeredQuestions = 0;
+
+            allQuestions.forEach(question => {
+                const userAnswer = userAnswers[question.id];
+                let isCorrect = false;
+
+                if (!userAnswer || userAnswer.length === 0) {
+                     return; // Skip questions that were not answered
+                }
+                
+                if (question.type === 'mcq' || question.type === 'fill' || question.type === 'order') {
+                    // Normalize the correct answer for case-insensitive comparison
+                    const normalizedCorrect = String(question.correctAnswer).toLowerCase();
+                    const normalizedUser = String(userAnswer).toLowerCase();
+                    if (normalizedUser === normalizedCorrect) {
+                        isCorrect = true;
+                    }
+                } else if (question.type === 'mcmq') {
+                    // Check if user's answers match all correct answers
+                    if (userAnswer.length === question.correctAnswers.length &&
+                        userAnswer.every(answer => question.correctAnswers.includes(answer))) {
+                        isCorrect = true;
+                    }
+                } else if (question.type === 'dnd') {
+                    // Compare the order of dropped items with the correct answers
+                    const correctValues = question.correctAnswers;
+                    if (userAnswer.length === correctValues.length &&
+                        userAnswer.every((val, index) => val === correctValues[index])) {
+                        isCorrect = true;
+                    }
+                }
+                
+                if (isCorrect) {
+                    score += question.points;
+                }
+                answeredQuestions++;
+            });
+            
+            // Check if any question was answered
+            if (answeredQuestions === 0) {
+                showMessage("You must answer at least one question to get a score!", "bg-red-500");
+                return;
+            }
+
+            const determinedLevel = determineLevel(score);
+            const feedback = getFeedback(determinedLevel);
+
+            finalScoreElement.textContent = score;
+            finalLevelElement.textContent = determinedLevel;
+            levelFeedbackElement.textContent = feedback;
+            
+            quizContainer.classList.add('hidden');
+            resultsContainer.style.display = 'block';
+        }
+
+        /**
+         * Determines the level based on the final score.
+         * @param {number} finalScore - The calculated score.
+         * @returns {string} The determined English level.
+         */
+        function determineLevel(finalScore) {
+            if (finalScore >= 0 && finalScore <= 15) return 'A1 (Beginner)';
+            if (finalScore > 15 && finalScore <= 30) return 'A2 (Elementary)';
+            if (finalScore > 30 && finalScore <= 50) return 'B1 (Intermediate)';
+            return 'N/A';
+        }
+
+        /**
+         * Provides feedback for the determined level.
+         * @param {string} level - The determined level.
+         * @returns {string} The feedback message.
+         */
+        function getFeedback(level) {
+            switch (level) {
+                case 'A1 (Beginner)':
+                    return 'You have a basic understanding of English. You can use and understand simple phrases and sentences related to everyday needs.';
+                case 'A2 (Elementary)':
+                    return 'You have an elementary command of English. You can communicate in simple and routine tasks and describe things in simple terms.';
+                case 'B1 (Intermediate)':
+                    return 'You have a good command of English and are an independent user. You can handle most situations and produce simple connected text on topics that are familiar or of personal interest.';
+                default:
+                    return 'Your level could not be determined. Please retake the test.';
+            }
+        }
+
+        /**
+         * Sets up drag and drop event listeners.
+         * @param {number} numTargets - The number of drop targets.
+         */
+        function setupDndListeners(numTargets) {
+            const draggables = document.querySelectorAll('.draggable');
+            const dropTargets = document.querySelectorAll('.drop-target');
+
+            // Re-populate targets if a previous answer exists
+            const savedAnswer = userAnswers[allQuestions[currentQuestionIndex].id];
+            if (savedAnswer && savedAnswer.length === numTargets) {
+                savedAnswer.forEach((answer, index) => {
+                    if (answer) {
+                         const matchingChoice = document.querySelector(`.draggable[data-value="${answer}"]`);
+                         if (matchingChoice) {
+                            dropTargets[index].appendChild(matchingChoice);
+                         }
+                    }
+                });
+            }
+
+            draggables.forEach(draggable => {
+                draggable.addEventListener('dragstart', (e) => {
+                    currentDraggable = draggable;
+                    e.dataTransfer.setData('text/plain', e.target.dataset.value);
+                    setTimeout(() => draggable.classList.add('dragging'), 0);
+                });
+                draggable.addEventListener('dragend', () => {
+                    currentDraggable.classList.remove('dragging');
+                    currentDraggable = null;
+                });
+            });
+
+            dropTargets.forEach(target => {
+                target.addEventListener('dragover', (e) => {
+                    e.preventDefault(); // Allow dropping
+                    target.classList.add('drag-over');
+                });
+                target.addEventListener('dragleave', () => {
+                    target.classList.remove('drag-over');
+                });
+                target.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    target.classList.remove('drag-over');
+                    const droppedValue = e.dataTransfer.getData('text/plain');
+                    const draggableElement = document.querySelector(`.draggable[data-value="${droppedValue}"]`);
+
+                    // Check if the target already has a child. If so, move it back to the choices container.
+                    if (target.children.length > 0) {
+                        const oldChild = target.children[0];
+                        document.getElementById('choices-container').appendChild(oldChild);
+                    }
+                    
+                    target.appendChild(draggableElement);
+                });
+            });
+        }
+        
+        /**
+         * Sets up event listeners for the ordering question type.
+         */
+        function setupOrderListeners() {
+            const reorderContainer = document.getElementById('reorder-container');
+            const items = reorderContainer.querySelectorAll('.reorder-item');
+
+            items.forEach(item => {
+                item.addEventListener('dragstart', () => {
+                    setTimeout(() => item.classList.add('dragging'), 0);
+                    currentDraggable = item;
+                });
+
+                item.addEventListener('dragend', () => {
+                    item.classList.remove('dragging');
+                    currentDraggable = null;
+                });
+
+                item.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    const afterElement = getDragAfterElement(reorderContainer, e.clientX, e.clientY);
+                    const draggable = document.querySelector('.reorder-item.dragging');
+                    if (afterElement == null) {
+                        reorderContainer.appendChild(draggable);
+                    } else {
+                        reorderContainer.insertBefore(draggable, afterElement);
+                    }
+                });
+            });
+            
+            /**
+             * Helper function to determine where to drop the element.
+             */
+            function getDragAfterElement(container, x, y) {
+                const draggableElements = [...container.querySelectorAll('.reorder-item:not(.dragging)')];
+                return draggableElements.reduce((closest, child) => {
+                    const box = child.getBoundingClientRect();
+                    const offset = y - box.top - box.height / 2;
+                    if (offset < 0 && offset > closest.offset) {
+                        return { offset: offset, element: child };
+                    } else {
+                        return closest;
+                    }
+                }, { offset: Number.NEGATIVE_INFINITY }).element;
+            }
+        }
+
+        // Event listeners for quiz flow
+        startButton.addEventListener('click', () => {
+            startScreen.classList.add('hidden');
+            quizContainer.style.display = 'block';
+            showQuestion();
+        });
+
+        nextButton.addEventListener('click', () => {
+            handleNext();
+        });
+
+        previousButton.addEventListener('click', () => {
+            handlePrevious();
+        });
+
+        submitButton.addEventListener('click', () => {
+            calculateAndDisplayResults();
+        });
+
+        // Initialize on window load
+        window.onload = function() {
+            // Nothing to do here since listeners are attached globally
+        };
+    </script>
+</body>
+</html>
