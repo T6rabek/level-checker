@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>English Level Test</title>
-    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
@@ -63,15 +62,12 @@
 </head>
 <body class="flex items-center justify-center min-h-screen p-4">
 
-    <!-- Main Container -->
     <div class="bg-white p-8 rounded-2xl container-shadow max-w-2xl w-full">
 
-        <!-- Message Box for Alerts -->
         <div id="message-box" class="fixed top-8 left-1/2 -translate-x-1/2 px-6 py-3 rounded-lg text-white font-semibold transition-all duration-300 transform -translate-y-full opacity-0" role="alert">
             <span id="message-text"></span>
         </div>
 
-        <!-- Start Screen -->
         <div id="start-screen" class="text-center fade-in">
             <h1 class="text-4xl font-bold mb-4 text-gray-800">English Level Test</h1>
             <p class="text-lg text-gray-600 mb-8">This test will help you determine your English level from A1 to B1.</p>
@@ -80,22 +76,17 @@
             </button>
         </div>
 
-        <!-- Quiz Container -->
         <div id="quiz-container" class="fade-in">
-            <!-- Progress Bar -->
             <div class="w-full bg-gray-200 rounded-full h-2.5 mb-6">
                 <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300 ease-in-out" style="width: 0%"></div>
             </div>
 
-            <!-- Question and Navigation -->
             <div class="text-center mb-6">
                 <p id="question-counter" class="text-sm text-gray-500"></p>
             </div>
             <div id="question-container">
-                <!-- Questions will be rendered here by JavaScript -->
-            </div>
+                </div>
 
-            <!-- Navigation Buttons -->
             <div class="flex justify-between mt-8">
                 <button id="previous-button" class="bg-gray-300 text-gray-800 font-bold py-2 px-6 rounded-full hover:bg-gray-400 transition-colors duration-300 opacity-50 cursor-not-allowed" disabled>
                     Previous
@@ -109,7 +100,6 @@
             </div>
         </div>
 
-        <!-- Results Container -->
         <div id="results-container" class="text-center fade-in">
             <h2 class="text-3xl font-bold mb-4 text-gray-800">Test Complete!</h2>
             <p class="text-xl text-gray-700 mb-2">Your Score: <span id="final-score" class="font-bold"></span></p>
@@ -117,14 +107,13 @@
             <div class="bg-gray-100 p-4 rounded-lg text-gray-600">
                 <p id="level-feedback"></p>
             </div>
-            <button onclick="window.location.reload()" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-full mt-8 hover:bg-blue-700 transition-colors duration-300">
+            <button id="retake-button" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-full mt-8 hover:bg-blue-700 transition-colors duration-300">
                 Retake Test
             </button>
         </div>
 
     </div>
 
-    <!-- JavaScript -->
     <script>
         // Data for all 50 questions
         const allQuestions = [
@@ -203,14 +192,14 @@
             { id: 45, level: 'B1', type: 'dnd', difficulty: 'hard', text: 'Match the parts of a sentence.', choices: ['The quick brown fox', 'jumps over the lazy dog.'], targets: ['jumps over the lazy dog.', 'The quick brown fox'], correctAnswers: ['jumps over the lazy dog.', 'The quick brown fox'], points: 3 },
 
             // Fill in the blank (46–47)
-{ id: 46, level: 'B1', type: 'fill', difficulty: 'hard', text: 'I am sure she _____ the answer. (know)', correctAnswer: 'knows', points: 3 },
-{ id: 47, level: 'B1', type: 'fill', difficulty: 'hard', text: 'He said he _____ to the party. (come)', correctAnswer: 'would come', points: 3 },
+            { id: 46, level: 'B1', type: 'fill', difficulty: 'hard', text: 'I am sure she _____ the answer. (know)', correctAnswer: 'knows', points: 3 },
+            { id: 47, level: 'B1', type: 'fill', difficulty: 'hard', text: 'He said he _____ to the party. (come)', correctAnswer: 'would come', points: 3 },
 
-// Ordering (48–50)
-{ id: 48, level: 'B1', type: 'order', difficulty: 'hard', text: 'Put the words in the correct order to form a sentence.', scramble: ['will', 'we', 'the', 'movie', 'watch', 'tonight'], correctAnswer: 'We will watch the movie tonight.', points: 3 },
-{ id: 49, level: 'B1', type: 'order', difficulty: 'hard', text: 'Put the words in the correct order to form a sentence with a relative clause.', scramble: ['is', 'the', 'man', 'who', 'sits', 'next', 'to', 'me'], correctAnswer: 'The man who sits next to me is friendly.', points: 3 },
-{ id: 50, level: 'B1', type: 'order', difficulty: 'hard', text: 'Put the words in the correct order to form a sentence in passive voice.', scramble: ['by', 'the', 'was', 'letter', 'sent', 'postman'], correctAnswer: 'The letter was sent by the postman.', points: 3 },
-]
+            // Ordering (48–50)
+            { id: 48, level: 'B1', type: 'order', difficulty: 'hard', text: 'Put the words in the correct order to form a sentence.', scramble: ['will', 'we', 'the', 'movie', 'watch', 'tonight'], correctAnswer: 'We will watch the movie tonight.', points: 3 },
+            { id: 49, level: 'B1', type: 'order', difficulty: 'hard', text: 'Put the words in the correct order to form a sentence with a relative clause.', scramble: ['is', 'the', 'man', 'who', 'sits', 'next', 'to', 'me'], correctAnswer: 'The man who sits next to me is friendly.', points: 3 },
+            { id: 50, level: 'B1', type: 'order', difficulty: 'hard', text: 'Put the words in the correct order to form a sentence in passive voice.', scramble: ['by', 'the', 'was', 'letter', 'sent', 'postman'], correctAnswer: 'The letter was sent by the postman.', points: 3 },
+        ]
 
         // Global variables for state management
         let currentQuestionIndex = 0;
@@ -235,6 +224,7 @@
         const levelFeedbackElement = document.getElementById('level-feedback');
         const messageBox = document.getElementById('message-box');
         const messageText = document.getElementById('message-text');
+        const retakeButton = document.getElementById('retake-button');
 
         // Functions to handle UI and logic
         
@@ -307,11 +297,9 @@
                 const targets = question.targets;
                 questionHTML += `
                     <div class="flex flex-col md:flex-row justify-center items-center md:space-x-4 space-y-4 md:space-y-0">
-                        <!-- Draggable items container -->
                         <div id="choices-container" class="flex flex-wrap justify-center items-center gap-4 bg-white p-4 rounded-lg w-full md:w-1/2 min-h-[100px] border border-gray-300">
                             ${choices.map(choice => `<div class="draggable bg-blue-500 text-white px-6 py-3 rounded-full shadow-md" draggable="true" data-value="${choice}">${choice}</div>`).join('')}
                         </div>
-                        <!-- Drop targets container -->
                         <div id="targets-container" class="flex flex-col gap-4 w-full md:w-1/2">
                             ${targets.map((target, index) => `<div class="drop-target border border-dashed border-gray-400" data-index="${index}">${target}</div>`).join('')}
                         </div>
@@ -379,6 +367,9 @@
          */
         function handleNext() {
             saveAnswer();
+            // START: Add this line to save progress to local storage
+            saveProgress(); 
+            // END: Add this line to save progress to local storage
             if (currentQuestionIndex < allQuestions.length - 1) {
                 currentQuestionIndex++;
                 showQuestion();
@@ -391,6 +382,9 @@
         function handlePrevious() {
             if (currentQuestionIndex > 0) {
                 saveAnswer();
+                // START: Add this line to save progress to local storage
+                saveProgress(); 
+                // END: Add this line to save progress to local storage
                 currentQuestionIndex--;
                 showQuestion();
             }
@@ -442,7 +436,7 @@
                 const userAnswer = userAnswers[question.id];
                 let isCorrect = false;
 
-                if (!userAnswer || userAnswer.length === 0) {
+                if (!userAnswer || (Array.isArray(userAnswer) && userAnswer.length === 0)) {
                      return; // Skip questions that were not answered
                 }
                 
@@ -489,6 +483,13 @@
             
             quizContainer.classList.add('hidden');
             resultsContainer.style.display = 'block';
+
+            // START: New Local Storage Logic
+            localStorage.setItem('testSubmitted', 'true');
+            localStorage.setItem('finalScore', score);
+            localStorage.setItem('finalLevel', determinedLevel);
+            localStorage.setItem('levelFeedback', feedback);
+            // END: New Local Storage Logic
         }
 
         /**
@@ -505,150 +506,206 @@
 
         /**
          * Provides feedback for the determined level.
-         * @param {string} level - The determined level.
+         * @param {string} level - The determined English level.
          * @returns {string} The feedback message.
          */
         function getFeedback(level) {
             switch (level) {
                 case 'A1 (Beginner)':
-                    return 'You have a basic understanding of English. You can use and understand simple phrases and sentences related to everyday needs.';
+                    return 'Great start! You can understand and use very basic everyday expressions. Keep practicing!';
                 case 'A2 (Elementary)':
-                    return 'You have an elementary command of English. You can communicate in simple and routine tasks and describe things in simple terms.';
+                    return 'Excellent! You can handle simple communication tasks and understand common phrases. Time to build on that foundation.';
                 case 'B1 (Intermediate)':
-                    return 'You have a good command of English and are an independent user. You can handle most situations and produce simple connected text on topics that are familiar or of personal interest.';
+                    return 'Impressive! You are independent in most travel situations and can express yourself on familiar topics. You are well on your way to fluency!';
                 default:
-                    return 'Your level could not be determined. Please retake the test.';
+                    return 'Something went wrong. Please try again.';
             }
+        }
+        
+        /**
+         * Saves the current state of the quiz to local storage.
+         */
+        function saveProgress() {
+            localStorage.setItem('currentQuestionIndex', currentQuestionIndex);
+            localStorage.setItem('userAnswers', JSON.stringify(userAnswers));
         }
 
         /**
-         * Sets up drag and drop event listeners.
-         * @param {number} numTargets - The number of drop targets.
+         * Loads the quiz state from local storage.
          */
-        function setupDndListeners(numTargets) {
+        function loadProgress() {
+            const savedIndex = localStorage.getItem('currentQuestionIndex');
+            const savedAnswers = localStorage.getItem('userAnswers');
+            if (savedIndex !== null && savedAnswers !== null) {
+                currentQuestionIndex = parseInt(savedIndex, 10);
+                userAnswers = JSON.parse(savedAnswers);
+                return true;
+            }
+            return false;
+        }
+
+        // START: Event listeners and initial checks
+        
+        // This is the core logic for preventing re-takes
+        function checkTestStatus() {
+            const testSubmitted = localStorage.getItem('testSubmitted');
+            if (testSubmitted === 'true') {
+                // If the test has been submitted, show the results immediately
+                startScreen.classList.add('hidden');
+                quizContainer.classList.add('hidden');
+                
+                // Get the final results from local storage
+                finalScoreElement.textContent = localStorage.getItem('finalScore');
+                finalLevelElement.textContent = localStorage.getItem('finalLevel');
+                levelFeedbackElement.textContent = localStorage.getItem('levelFeedback');
+                
+                resultsContainer.style.display = 'block';
+                // Remove the "Retake Test" button since it's not allowed
+                retakeButton.style.display = 'none'; 
+            } else {
+                // If the test has not been submitted, check if there's saved progress
+                if (loadProgress()) {
+                    // Show quiz from where the user left off
+                    startScreen.classList.add('hidden');
+                    quizContainer.style.display = 'block';
+                    showQuestion();
+                }
+            }
+        }
+
+        // Event Listeners
+        startButton.addEventListener('click', () => {
+            // Check one more time before starting
+            if (localStorage.getItem('testSubmitted') === 'true') {
+                showMessage("You have already completed the test. You cannot retake it.", "bg-red-500");
+                return;
+            }
+            startScreen.classList.add('hidden');
+            quizContainer.style.display = 'block';
+            showQuestion();
+        });
+
+        nextButton.addEventListener('click', handleNext);
+        previousButton.addEventListener('click', handlePrevious);
+        submitButton.addEventListener('click', calculateAndDisplayResults);
+        
+        // Re-take button now serves a different purpose
+        retakeButton.addEventListener('click', () => {
+            // This button's function is now to clear the local storage and refresh
+            localStorage.clear();
+            window.location.reload();
+        });
+
+        // Initial check on page load
+        document.addEventListener('DOMContentLoaded', checkTestStatus);
+
+        // END: New Local Storage Logic
+
+        function setupDndListeners(targetCount) {
             const draggables = document.querySelectorAll('.draggable');
             const dropTargets = document.querySelectorAll('.drop-target');
 
-            // Re-populate targets if a previous answer exists
-            const savedAnswer = userAnswers[allQuestions[currentQuestionIndex].id];
-            if (savedAnswer && savedAnswer.length === numTargets) {
-                savedAnswer.forEach((answer, index) => {
-                    if (answer) {
-                         const matchingChoice = document.querySelector(`.draggable[data-value="${answer}"]`);
-                         if (matchingChoice) {
-                            dropTargets[index].appendChild(matchingChoice);
-                         }
-                    }
-                });
-            }
-
             draggables.forEach(draggable => {
                 draggable.addEventListener('dragstart', (e) => {
-                    currentDraggable = draggable;
-                    e.dataTransfer.setData('text/plain', e.target.dataset.value);
-                    setTimeout(() => draggable.classList.add('dragging'), 0);
+                    e.target.classList.add('dragging');
+                    currentDraggable = e.target;
                 });
-                draggable.addEventListener('dragend', () => {
-                    currentDraggable.classList.remove('dragging');
+                draggable.addEventListener('dragend', (e) => {
+                    e.target.classList.remove('dragging');
                     currentDraggable = null;
                 });
             });
 
             dropTargets.forEach(target => {
                 target.addEventListener('dragover', (e) => {
-                    e.preventDefault(); // Allow dropping
-                    target.classList.add('drag-over');
+                    e.preventDefault();
+                    if (target.children.length === 0) {
+                        target.classList.add('drag-over');
+                    }
                 });
-                target.addEventListener('dragleave', () => {
-                    target.classList.remove('drag-over');
+                target.addEventListener('dragleave', (e) => {
+                    e.target.classList.remove('drag-over');
                 });
                 target.addEventListener('drop', (e) => {
                     e.preventDefault();
                     target.classList.remove('drag-over');
-                    const droppedValue = e.dataTransfer.getData('text/plain');
-                    const draggableElement = document.querySelector(`.draggable[data-value="${droppedValue}"]`);
-
-                    // Check if the target already has a child. If so, move it back to the choices container.
-                    if (target.children.length > 0) {
-                        const oldChild = target.children[0];
-                        document.getElementById('choices-container').appendChild(oldChild);
+                    if (currentDraggable && target.children.length === 0) {
+                        // Correctly handle the move from choices container to target
+                        const originalParent = currentDraggable.parentElement;
+                        target.appendChild(currentDraggable);
+                        
+                        // Add an event listener to the dropped item to allow it to be dragged back
+                        currentDraggable.addEventListener('dragstart', (e) => {
+                            e.target.classList.add('dragging');
+                            currentDraggable = e.target;
+                        });
+                        currentDraggable.addEventListener('dragend', (e) => {
+                            e.target.classList.remove('dragging');
+                            currentDraggable = null;
+                        });
+                        
+                        // If all targets are filled, save the answers
+                        const filledTargets = document.querySelectorAll('#targets-container .draggable');
+                        if (filledTargets.length === targetCount) {
+                            saveAnswer();
+                        }
                     }
-                    
-                    target.appendChild(draggableElement);
                 });
             });
-        }
-        
-        /**
-         * Sets up event listeners for the ordering question type.
-         */
-        function setupOrderListeners() {
-            const reorderContainer = document.getElementById('reorder-container');
-            const items = reorderContainer.querySelectorAll('.reorder-item');
 
-            items.forEach(item => {
-                item.addEventListener('dragstart', () => {
-                    setTimeout(() => item.classList.add('dragging'), 0);
-                    currentDraggable = item;
-                });
-
-                item.addEventListener('dragend', () => {
-                    item.classList.remove('dragging');
-                    currentDraggable = null;
-                });
-
-                item.addEventListener('dragover', (e) => {
+            // Make choices container a drop zone to allow items to be put back
+            const choicesContainer = document.getElementById('choices-container');
+            if (choicesContainer) {
+                choicesContainer.addEventListener('dragover', (e) => {
                     e.preventDefault();
-                    const afterElement = getDragAfterElement(reorderContainer, e.clientX, e.clientY);
-                    const draggable = document.querySelector('.reorder-item.dragging');
-                    if (afterElement == null) {
-                        reorderContainer.appendChild(draggable);
-                    } else {
-                        reorderContainer.insertBefore(draggable, afterElement);
+                });
+                choicesContainer.addEventListener('drop', (e) => {
+                    if (currentDraggable && currentDraggable.parentElement !== choicesContainer) {
+                        e.preventDefault();
+                        choicesContainer.appendChild(currentDraggable);
+                        saveAnswer();
                     }
                 });
-            });
-            
-            /**
-             * Helper function to determine where to drop the element.
-             */
-            function getDragAfterElement(container, x, y) {
-                const draggableElements = [...container.querySelectorAll('.reorder-item:not(.dragging)')];
-                return draggableElements.reduce((closest, child) => {
-                    const box = child.getBoundingClientRect();
-                    const offset = y - box.top - box.height / 2;
-                    if (offset < 0 && offset > closest.offset) {
-                        return { offset: offset, element: child };
-                    } else {
-                        return closest;
-                    }
-                }, { offset: Number.NEGATIVE_INFINITY }).element;
             }
         }
 
-        // Event listeners for quiz flow
-        startButton.addEventListener('click', () => {
-            startScreen.classList.add('hidden');
-            quizContainer.style.display = 'block';
-            showQuestion();
-        });
+        function setupOrderListeners() {
+            const container = document.getElementById('reorder-container');
+            if (!container) return;
 
-        nextButton.addEventListener('click', () => {
-            handleNext();
-        });
+            let draggedItem = null;
 
-        previousButton.addEventListener('click', () => {
-            handlePrevious();
-        });
+            container.addEventListener('dragstart', (e) => {
+                draggedItem = e.target;
+                e.target.classList.add('dragging');
+                e.dataTransfer.effectAllowed = 'move';
+            });
 
-        submitButton.addEventListener('click', () => {
-            calculateAndDisplayResults();
-        });
+            container.addEventListener('dragend', (e) => {
+                e.target.classList.remove('dragging');
+                draggedItem = null;
+                saveAnswer();
+            });
 
-        // Initialize on window load
-        window.onload = function() {
-            // Nothing to do here since listeners are attached globally
-        };
+            container.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                const target = e.target.closest('.reorder-item');
+                if (target && draggedItem !== target) {
+                    const rect = target.getBoundingClientRect();
+                    const next = (e.clientX - rect.left) / rect.width > 0.5;
+                    container.insertBefore(draggedItem, next && target.nextSibling || target);
+                }
+            });
+
+            container.addEventListener('drop', (e) => {
+                e.preventDefault();
+                e.target.classList.remove('drag-over');
+                if (draggedItem) {
+                    // This drop logic is handled by dragover, so we just save
+                    saveAnswer();
+                }
+            });
+        }
     </script>
 </body>
 </html>
